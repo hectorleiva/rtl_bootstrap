@@ -5,7 +5,7 @@ TBD
 ## Build
 
 ```
-docker build -t rtramr .
+docker build -t rtlamr .
 ```
 
 ## Run

@@ -1,0 +1,25 @@
+services:
+  rtl_tcp:
+    image: rtlamr:latest
+    container_name: rtl_tcp
+    command:
+      ["rtl_tcp", "-a", "0.0.0.0", "-p", "1234", "-g", "20", "-f", "912600000"]
+    devices:
+      - "/dev/bus/usb:/dev/bus/usb"
+    ports:
+      - "1234:1234"
+    healthcheck:
+      # Wait until the TCP socket is accepting connections
+      test: ["CMD", "nc", "-z", "localhost", "1234"]
+      interval: 2s
+      timeout: 1s
+      retries: 5
+      start_period: 2s
+
+  rtlamr:
+    image: rtlamr:latest
+    container_name: rtl_amr
+    depends_on:
+      rtl_tcp:
+        condition: service_healthy
+    command: ["rtlamr", "-server=rtl_tcp:1234"]
